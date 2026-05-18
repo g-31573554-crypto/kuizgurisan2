@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kembara Seni: Teknik Mengguris (PSV Tahun 3)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts untuk font yang ceria -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0fdf4; /* Light green background */
+        }
+        h1, h2, h3, .font-fun {
+            font-family: 'Fredoka One', cursive;
+        }
+        /* Custom scratch canvas container to hold rainbow background */
+        .scratch-container {
+            position: relative;
+            background: linear-gradient(45deg, #ff007f, #ff7f00, #ffeb3b, #4caf50, #00bcd4, #3f51b5, #9c27b0);
+            background-size: 400% 400%;
+            animation: rainbowFlow 15s ease infinite;
+            border-radius: 1.5rem;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        @keyframes rainbowFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        canvas {
+            display: block;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m21.42 10.922-8.5 8.5a5.5 5.5 0 0 1-7.78-7.78l8.5-8.5a5.5 5.5 0 0 1 7.78 7.78Z"/><path d="M12 18H3"/></svg>') 0 32, pointer;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800">
+
+    <!-- Header / Navigasi Atas -->
+    <header class="bg-gradient-to-r from-teal-400 via-emerald-400 to-green-400 p-4 shadow-lg text-white">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-emerald-500 p-3 rounded-full shadow-inner animate-bounce">
+                    <i class="fa-solid fa-palette text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl tracking-wider drop-shadow-md">KEMBARA MENGGURIS</h1>
+                    <p class="text-xs md:text-sm font-bold opacity-90">Pendidikan Seni Visual (PSV) Tahun 3</p>
+                </div>
+            </div>
+            <!-- Status Pendidikan & Skor -->
+            <div class="flex items-center gap-4">
+                <div class="bg-white/30 backdrop-blur-md px-4 py-2 rounded-2xl flex items-center gap-2 border border-white/20">
+                    <span class="font-bold text-sm">💡 Elemen:</span>
+                    <span class="bg-amber-400 text-slate-900 px-2.5 py-0.5 rounded-lg text-xs font-black animate-pulse">GARISAN & KONTRA</span>
+                </div>
+                <div class="bg-yellow-400 text-slate-900 px-4 py-2 rounded-2xl font-black flex items-center gap-2 shadow-md">
+                    <i class="fa-solid fa-star text-amber-700 animate-spin-slow"></i>
+                    <span>SKOR: <span id="game-score">0</span></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kandungan Utama -->
+    <main class="max-w-6xl w-full mx-auto p-4 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- KOLUM KIRI: Kanvas Mengguris Interaktif (7/12) -->
+        <section class="lg:col-span-7 bg-white p-5 rounded-3xl shadow-xl border-4 border-emerald-100 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl text-emerald-700 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Papan Gurisan Ajaib
+                </h2>
+                <div class="flex gap-2">
+                    <button id="btn-reset" class="bg-rose-500 hover:bg-rose-600 text-white font-bold px-4 py-2 rounded-xl transition duration-200 shadow-md hover:scale-105 active:scale-95 flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-rotate-left"></i> Sapu Semula (Hitam)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Petunjuk Semasa -->
+            <div id="instruction-banner" class="bg-emerald-50 text-emerald-800 border-l-4 border-emerald-500 p-3 rounded-r-xl text-sm font-bold flex items-center gap-2">
+                <i class="fa-solid fa-info-circle text-emerald-600"></i>
+                <span id="instruction-text">Gunakan tetikus atau jari anda untuk mula mengguris di atas kawasan hitam! Muliakan kreativiti anda.</span>
+            </div>
+
+            <!-- Kawasan Kanvas -->
+            <div class="scratch-container mx-auto w-full aspect-video md:aspect-[4/3] max-h-[450px] relative">
+                <!-- Kanvas interaktif -->
+                <canvas id="scratch-canvas" class="w-full h-full"></canvas>
+            </div>
+
+            <!-- Pilihan Alat Gurisan & Garisan -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                <h3 class="text-sm font-bold text-slate-600 mb-3 uppercase tracking-wider">Pilih Jenis Mata Alat Gurisan (Menghasilkan Garisan Berbeza):</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    
+                    <!-- Alat 1: Mata Halus -->
+                    <button id="tool-fine" class="tool-btn active bg-emerald-500 hover:bg-emerald-600 text-white p-3 rounded-xl transition flex flex-col items-center gap-1 shadow-md border-2 border-emerald-400">
+                        <i class="fa-solid fa-pencil text-lg"></i>
+                        <span class="font-bold text-xs">Mata Tajam / Halus</span>
+                        <span class="text-[10px] opacity-90">Garisan Halus</span>
+                    </button>
+
+                    <!-- Alat 2: Mata Lebar -->
+                    <button id="tool-thick" class="tool-btn bg-white hover:bg-slate-100 text-slate-700 p-3 rounded-xl transition flex flex-col items-center gap-1 shadow-sm border border-slate-200">
+                        <i class="fa-solid fa-brush text-lg"></i>
+                        <span class="font-bold text-xs">Mata Kayu / Lebar</span>
+                        <span class="text-[10px] opacity-70">Garisan Tebal & Kasar</span>
+                    </button>
+
+                    <!-- Alat 3: Sikat/Garpu -->
+                    <button id="tool-multi" class="tool-btn bg-white hover:bg-slate-100 text-slate-700 p-3 rounded-xl transition flex flex-col items-center gap-1 shadow-sm border border-slate-200">
+                        <i class="fa-solid fa-bars-staggered text-lg rotate-90"></i>
+                        <span class="font-bold text-xs">Gurisan Sikat / Garpu</span>
+                        <span class="text-[10px] opacity-70">Garisan Selari Kontra</span>
+                    </button>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- KOLUM KANAN: Cabaran, Teori & Kuiz (5/12) -->
+        <section class="lg:col-span-5 flex flex-col gap-6 w-full">
+            
+            <!-- PANEL 1: Info Teori Interaktif (Kontra & Garisan) -->
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-5 rounded-3xl shadow-xl border-4 border-amber-100">
+                <h2 class="text-xl text-amber-800 flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-book-open"></i> Mari Belajar Seni!
+                </h2>
+                <div class="space-y-3 text-sm">
+                    <div class="bg-white p-3 rounded-xl shadow-sm border border-amber-200">
+                        <span class="font-black text-amber-600 text-base">📌 Teknik Mengguris (Sgraffito)</span>
+                        <p class="text-slate-600 mt-1">Menggunakan alat tajam untuk mengguris lapisan gelap (seperti krayon hitam) bagi mendedahkan warna terang di bawahnya.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white p-3 rounded-xl shadow-sm border border-amber-200">
+                            <span class="font-black text-red-500">✨ Kontra</span>
+                            <p class="text-xs text-slate-600 mt-1">Perbezaan ketara antara latar hitam pekat dengan warna warni terang di bawah.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl shadow-sm border border-amber-200">
+                            <span class="font-black text-blue-500">〰️ Garisan</span>
+                            <p class="text-xs text-slate-600 mt-1">Gurisan menghasilkan rupa objek melalui garisan beralun, zig-zag, halus dan tebal.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 2: Cabaran Mengguris Kreatif -->
+            <div class="bg-white p-5 rounded-3xl shadow-xl border-4 border-blue-100">
+                <h2 class="text-xl text-blue-700 flex items-center justify-between mb-3">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-trophy"></i> Cabaran Seni</span>
+                    <span id="challenge-badge" class="bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-full font-bold">Misi 1/3</span>
+                </h2>
+                
+                <div id="challenge-box" class="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 text-center">
+                    <p id="challenge-desc" class="font-bold text-slate-700 text-base mb-3">"Guriskan garisan beralun panjang seolah-olah ombak laut yang kontra!"</p>
+                    
+                    <div class="flex justify-center gap-4 mb-3">
+                        <img id="challenge-visual" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='40' viewBox='0 0 100 40'><path d='M0 20 Q 25 5, 50 20 T 100 20' fill='none' stroke='%233b82f6' stroke-width='4'/></svg>" class="h-12 object-contain bg-slate-900/10 p-1 rounded-md" alt="Visual Garisan">
+                    </div>
+
+                    <button id="btn-next-challenge" class="bg-blue-500 hover:bg-blue-600 text-white font-bold px-6 py-2.5 rounded-xl transition duration-200 shadow-md hover:scale-105 active:scale-95 text-sm inline-flex items-center gap-2">
+                        <span>Saya Dah Berhasil! Seterusnya</span> <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PANEL 3: Kuiz Pintar Seni (Sembang Interaktif) -->
+            <div id="quiz-panel" class="bg-white p-5 rounded-3xl shadow-xl border-4 border-purple-100">
+                <h2 class="text-xl text-purple-700 flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-circle-question"></i> Kuiz Pintar Seni
+                </h2>
+
+                <!-- Paparan Soalan Kuiz -->
+                <div id="quiz-question-container" class="space-y-4">
+                    <div class="bg-purple-50 p-4 rounded-2xl border border-purple-100">
+                        <span class="text-xs font-bold text-purple-600 uppercase tracking-wider" id="quiz-num">Soalan 1 daripada 5</span>
+                        <p class="font-bold text-slate-800 text-base mt-1" id="quiz-question">Apakah fungsi utama menyapu warna hitam di bahagian atas permukaan sebelum mengguris?</p>
+                    </div>
+
+                    <!-- Pilihan Jawapan -->
+                    <div class="grid grid-cols-1 gap-2.5" id="quiz-options">
+                        <!-- Pilihan jawapan dijanakan secara dinamik dengan JS -->
+                    </div>
+                </div>
+
+                <!-- Paparan Tamat Kuiz -->
+                <div id="quiz-finished" class="hidden text-center py-6 space-y-4">
+                    <div class="text-5xl">🎉</div>
+                    <h3 class="text-2xl font-bold text-purple-800">Syabas! Anda Hebat Seni!</h3>
+                    <p class="text-slate-600 text-sm">Anda telah menjawab semua soalan dengan cemerlang.</p>
+                    <div class="bg-purple-50 p-4 rounded-2xl border border-purple-100 max-w-xs mx-auto">
+                        <span class="text-xs text-purple-600 uppercase font-bold">Skor Kuiz Anda</span>
+                        <p class="text-3xl font-black text-purple-700 mt-1"><span id="quiz-correct-count">0</span> / 5 Betul</p>
+                    </div>
+                    <button id="btn-restart-quiz" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-6 py-2.5 rounded-xl transition duration-200 shadow-md hover:scale-105 active:scale-95 text-sm">
+                        Cuba Kuiz Semula
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Modal Notifikasi Berjaya / Pop-up -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-opacity duration-300">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-sm w-full text-center shadow-2xl border-4 border-yellow-300 transform transition-transform duration-300 scale-95" id="modal-box">
+            <div id="modal-icon" class="text-6xl mb-4">🏆</div>
+            <h3 id="modal-title" class="text-2xl font-bold text-slate-800 mb-2">Syabas!</h3>
+            <p id="modal-desc" class="text-slate-600 mb-6">Anda berjaya menyelesaikan tugasan gurisan ini dengan cemerlang!</p>
+            <button id="btn-modal-close" class="bg-emerald-500 hover:bg-emerald-600 text-white font-black px-8 py-3 rounded-2xl shadow-lg hover:shadow-xl transition duration-200">
+                TERUSKAN KEMBARA
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 px-4 mt-8 text-center text-xs">
+        <div class="max-w-6xl mx-auto space-y-2">
+            <p class="font-bold text-slate-300">🕹️ Game Mengguris PSV Tahun 3 Interaktif</p>
+            <p>Direka khusus untuk pengajaran dan pembelajaran (PdP) di rumah mahupun di dalam bilik darjah. Menggunakan elemen reka bentuk digital mesra pengguna.</p>
+            <p class="opacity-70">&copy; 2026 Kembara Seni Digital. Dibina untuk kemudahan pendidik dan murid Malaysia.</p>
+        </div>
+    </footer>
+
+    <!-- Logik JS Game Mengguris -->
+    <script>
+        // --- SISTEM KESAN BUNYI (WEB AUDIO API) ---
+        class SoundEffects {
+            constructor() {
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            playTone(freq, type, duration) {
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    
+                    gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {
+                    console.log("Audio error: ", e);
+                }
+            }
+            playSuccess() {
+                this.playTone(523.25, 'sine', 0.1); // C5
+                setTimeout(() => this.playTone(659.25, 'sine', 0.15), 100); // E5
+                setTimeout(() => this.playTone(783.99, 'sine', 0.3), 200); // G5
+            }
+            playWrong() {
+                this.playTone(300, 'sawtooth', 0.15);
+                setTimeout(() => this.playTone(220, 'sawtooth', 0.25), 120);
+            }
+            playScratch() {
+                // Bunyi guris pendek (lembut)
+                this.playTone(800 + Math.random() * 400, 'triangle', 0.05);
+            }
+            playBonus() {
+                this.playTone(587.33, 'sine', 0.1);
+                setTimeout(() => this.playTone(880, 'sine', 0.15), 80);
+                setTimeout(() => this.playTone(1046.50, 'sine', 0.3), 160);
+            }
+        }
+        const sfx = new SoundEffects();
+
+        // --- SISTEM STATE PERMAINAN ---
+        let score = 0;
+        let selectedTool = 'fine'; // 'fine', 'thick', 'multi'
+        let currentChallengeIndex = 0;
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+
+        // Data Cabaran
+        const challenges = [
+            {
+                id: 1,
+                desc: 'Guriskan "Garisan Beralun" panjang seperti ombak laut untuk menonjolkan kontra warna!',
+                visual: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='40' viewBox='0 0 100 40'><path d='M0 20 Q 25 5, 50 20 T 100 20' fill='none' stroke='%233b82f6' stroke-width='4'/></svg>"
+            },
+            {
+                id: 2,
+                desc: 'Lukiskan sebatang pokok krismas menggunakan "Garisan Zig-Zag" yang tajam!',
+                visual: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='40' viewBox='0 0 100 40'><path d='M10 35 L 50 5 L 90 35 M 30 25 L 70 25 M 40 15 L 60 15' fill='none' stroke='%2310b981' stroke-width='4'/></svg>"
+            },
+            {
+                id: 3,
+                desc: 'Gunakan alat Sikat/Garpu untuk mencipta "Garisan Selari" yang tebal di sekeliling pokok!',
+                visual: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='40' viewBox='0 0 100 40'><path d='M10 10 L 90 10 M10 20 L 90 20 M10 30 L 90 30' fill='none' stroke='%23f59e0b' stroke-width='3'/></svg>"
+            }
+        ];
+
+        // Data Soalan Kuiz
+        const quizQuestions = [
+            {
+                question: "Apakah takrifan paling tepat bagi 'Teknik Mengguris' (Sgraffito) dalam PSV Tahun 3?",
+                options: [
+                    "Menampal kertas berwarna-warni di atas permukaan kad putih.",
+                    "Mengguris lapisan atas yang gelap untuk menghasilkan imej daripada warna-warni di bawahnya.",
+                    "Mencelup jari ke dalam cat basah dan menyapu pada kertas.",
+                    "Melukis menggunakan pensel warna sahaja."
+                ],
+                correct: 1
+            },
+            {
+                question: "Alat manakah yang PALING sesuai digunakan sebagai pengganti pencungkil gigi untuk mengguris krayon?",
+                options: [
+                    "Berus cat berbulu lembut",
+                    "Batang aiskrim kayu atau garpu plastik",
+                    "Gam cecair",
+                    "Krayon hitam yang tumpul"
+                ],
+                correct: 1
+            },
+            {
+                question: "Apakah kesan visual utama yang dapat dilihat apabila kita mengguris krayon hitam di atas krayon warna-warni?",
+                options: [
+                    "Kesan Harmoni",
+                    "Kesan Kepelbagaian",
+                    "Kesan Kontra",
+                    "Kesan Imbangan Simetri"
+                ],
+                correct: 2
+            },
+            {
+                question: "Jika kita mahu menggambar pokok dengan garisan yang sangat nipis dan halus, alat guris yang manakah paling tepat?",
+                options: [
+                    "Sikat rambut plastik",
+                    "Pembaris besi lebar",
+                    "Mata lidi tajam atau pencungkil gigi",
+                    "Ibu jari kita"
+                ],
+                correct: 2
+            },
+            {
+                question: "Mengapakah kita perlu menyapu lilin atau krayon warna-warni (terang) terlebih dahulu sebelum menyapu warna gelap di atasnya?",
+                options: [
+                    "Supaya kertas tersebut kalis air.",
+                    "Untuk memastikan warna gelap tidak melekat langsung.",
+                    "Bagi menghasilkan kontra warna yang menarik di bawah lapisan gelap apabila diguris.",
+                    "Sebab warna gelap tidak boleh menyerap pada kertas kosong."
+                ],
+                correct: 2
+            }
+        ];
+
+        // --- SISTEM KANVAS (MENGGURIS) ---
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        // Laraskan saiz kanvas berdasarkan bekas (responsive)
+        function resizeCanvas() {
+            // Dapatkan dimensi kontena induk
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            
+            // Cat semula lapisan gelap (hitam sgraffito) selepas resize
+            resetCanvas();
+        }
+
+        // Sapu lapisan gelap lilin di atas kanvas
+        function resetCanvas() {
+            ctx.globalCompositeOperation = 'source-over';
+            
+            // Buat tekstur gelap yang realistik (macam krayon hitam lilin)
+            ctx.fillStyle = '#1e293b'; // Slate 800 sebagai warna krayon gelap asas
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Tambahkan kesan tekstur lilin bertekstur secara rawak
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.4)'; // Lebih gelap sikit
+            for (let i = 0; i < 40; i++) {
+                const h = Math.random() * canvas.height;
+                ctx.fillRect(0, h, canvas.width, Math.random() * 8);
+            }
+        }
+
+        // Kira kedudukan koordinat yang tepat untuk sentuhan skrin/tetikus
+        function getCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            let clientX, clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            // Kira skala faktor disebabkan perubahan saiz canvas visual CSS
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        // Mula Mengguris
+        function startDrawing(e) {
+            isDrawing = true;
+            const coords = getCoords(e);
+            lastX = coords.x;
+            lastY = coords.y;
+            sfx.playScratch();
+        }
+
+        // Proses Mengguris
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault(); // Elak skrin bergerak pada peranti mudah alih
+
+            const coords = getCoords(e);
+            ctx.globalCompositeOperation = 'destination-out'; // Membuang warna hitam untuk mendedahkan latar belakang
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Bunyi gurisan berkala
+            if (Math.random() < 0.15) sfx.playScratch();
+
+            if (selectedTool === 'fine') {
+                // Gurisan mata halus (tajam)
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(coords.x, coords.y);
+                ctx.stroke();
+            } 
+            else if (selectedTool === 'thick') {
+                // Gurisan mata lebar
+                ctx.lineWidth = 15;
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(coords.x, coords.y);
+                ctx.stroke();
+            } 
+            else if (selectedTool === 'multi') {
+                // Gurisan gaya sikat / garpu (3 garisan selari)
+                ctx.lineWidth = 3;
+                const offset = 10;
+                
+                // Lukis 3 garisan bersebelahan secara selari
+                for (let i = -1; i <= 1; i++) {
+                    const dx = -i * offset * Math.sin(Math.atan2(coords.y - lastY, coords.x - lastX));
+                    const dy = i * offset * Math.cos(Math.atan2(coords.y - lastY, coords.x - lastX));
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(lastX + dx, lastY + dy);
+                    ctx.lineTo(coords.x + dx, coords.y + dy);
+                    ctx.stroke();
+                }
+            }
+
+            lastX = coords.x;
+            lastY = coords.y;
+        }
+
+        // Berhenti Mengguris
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        // Pasang Event Listeners untuk Kanvas
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', stopDrawing);
+
+        canvas.addEventListener('touchstart', startDrawing, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        window.addEventListener('touchend', stopDrawing);
+
+        // --- SISTEM PEMILIHAN ALAT ---
+        const toolButtons = document.querySelectorAll('.tool-btn');
+        toolButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                sfx.playTone(400, 'triangle', 0.1);
+                toolButtons.forEach(b => {
+                    b.classList.remove('active', 'bg-emerald-500', 'text-white', 'border-emerald-400');
+                    b.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+                });
+                
+                const target = e.currentTarget;
+                target.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+                target.classList.add('active', 'bg-emerald-500', 'text-white', 'border-emerald-400');
+                
+                if (target.id === 'tool-fine') selectedTool = 'fine';
+                else if (target.id === 'tool-thick') selectedTool = 'thick';
+                else if (target.id === 'tool-multi') selectedTool = 'multi';
+            });
+        });
+
+        // Butang Reset Kanvas
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            sfx.playTone(180, 'sine', 0.3);
+            resetCanvas();
+            showCustomModal("🧼 Dipadam!", "Lapisan lilin hitam diletakkan semula. Sedia untuk guris semula!", "👍 OK");
+        });
+
+        // --- SISTEM NOTIFIKASI MODAL CUSTOM ---
+        const modal = document.getElementById('custom-modal');
+        const modalBox = document.getElementById('modal-box');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalIcon = document.getElementById('modal-icon');
+        const modalClose = document.getElementById('btn-modal-close');
+
+        function showCustomModal(title, desc, btnText = "TERUSKAN", emoji = "🏆") {
+            modalTitle.textContent = title;
+            modalDesc.textContent = desc;
+            modalIcon.textContent = emoji;
+            modalClose.textContent = btnText;
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modalBox.classList.remove('scale-95');
+                modalBox.classList.add('scale-100');
+            }, 10);
+        }
+
+        modalClose.addEventListener('click', () => {
+            sfx.playTone(450, 'sine', 0.1);
+            modalBox.classList.remove('scale-100');
+            modalBox.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 100);
+        });
+
+        // --- SISTEM CABARAN SENI ---
+        const challengeBadge = document.getElementById('challenge-badge');
+        const challengeDesc = document.getElementById('challenge-desc');
+        const challengeVisual = document.getElementById('challenge-visual');
+        const btnNextChallenge = document.getElementById('btn-next-challenge');
+
+        btnNextChallenge.addEventListener('click', () => {
+            score += 15;
+            document.getElementById('game-score').textContent = score;
+            sfx.playSuccess();
+
+            currentChallengeIndex++;
+            if (currentChallengeIndex >= challenges.length) {
+                showCustomModal("⭐ Master Sgraffito!", "Hebat! Anda telah melengkapkan kesemua cabaran garisan dengan teknik mengguris!", "Mantap", "👑");
+                currentChallengeIndex = 0; // Ulang semula
+            } else {
+                showCustomModal("👍 Tahniah!", `Anda berjaya menyelesaikan misi tersebut. Sedia untuk misi seterusnya?`, "Sedia!", "✨");
+            }
+            updateChallengeUI();
+        });
+
+        function updateChallengeUI() {
+            const current = challenges[currentChallengeIndex];
+            challengeBadge.textContent = `Misi ${currentChallengeIndex + 1}/${challenges.length}`;
+            challengeDesc.textContent = `"${current.desc}"`;
+            challengeVisual.src = current.visual;
+        }
+
+        // --- SISTEM KUIZ PINTAR SENI ---
+        const quizNum = document.getElementById('quiz-num');
+        const quizQuestion = document.getElementById('quiz-question');
+        const quizOptionsContainer = document.getElementById('quiz-options');
+        const quizFinishedContainer = document.getElementById('quiz-finished');
+        const quizQuestionContainer = document.getElementById('quiz-question-container');
+        const btnRestartQuiz = document.getElementById('btn-restart-quiz');
+
+        function loadQuizQuestion() {
+            const current = quizQuestions[currentQuizIndex];
+            quizNum.textContent = `Soalan ${currentQuizIndex + 1} daripada ${quizQuestions.length}`;
+            quizQuestion.textContent = current.question;
+            
+            quizOptionsContainer.innerHTML = '';
+            current.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left bg-slate-50 hover:bg-purple-50 text-slate-700 hover:text-purple-900 border border-slate-200 hover:border-purple-300 p-3.5 rounded-xl text-sm font-bold transition duration-200 shadow-sm active:scale-[0.99] flex items-start gap-2.5";
+                btn.innerHTML = `
+                    <span class="w-5 h-5 bg-purple-100 text-purple-700 rounded-full flex items-center justify-center text-xs font-black shrink-0 mt-0.5">${String.fromCharCode(65 + index)}</span>
+                    <span>${option}</span>
+                `;
+                btn.addEventListener('click', () => checkQuizAnswer(index));
+                quizOptionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkQuizAnswer(selectedIndex) {
+            const current = quizQuestions[currentQuizIndex];
+            
+            // Nyahaktif semua butang jawapan
+            const buttons = quizOptionsContainer.querySelectorAll('button');
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === current.correct) {
+                // Jawapan Betul
+                sfx.playBonus();
+                buttons[selectedIndex].classList.remove('bg-slate-50', 'border-slate-200');
+                buttons[selectedIndex].classList.add('bg-green-100', 'border-green-400', 'text-green-800');
+                score += 20;
+                quizScore++;
+                document.getElementById('game-score').textContent = score;
+                
+                showCustomModal("🎉 TEPAT SEKALI!", "Jawapan anda betul! 20 mata bonus ditambah.", "SOALAN SETERUSNYA", "🎯");
+            } else {
+                // Jawapan Salah
+                sfx.playWrong();
+                buttons[selectedIndex].classList.remove('bg-slate-50', 'border-slate-200');
+                buttons[selectedIndex].classList.add('bg-rose-100', 'border-rose-400', 'text-rose-800');
+                
+                // Tunjukkan jawapan betul
+                buttons[current.correct].classList.remove('bg-slate-50', 'border-slate-200');
+                buttons[current.correct].classList.add('bg-green-100', 'border-green-300', 'text-green-800');
+
+                showCustomModal("❌ KURANG TEPAT", "Sila cuba lagi dalam pembelajaran berikutnya. Teruskan usaha!", "KEMBALI", "💪");
+            }
+
+            // Ke soalan seterusnya selepas delay singkat atau tutup modal
+            setTimeout(() => {
+                currentQuizIndex++;
+                if (currentQuizIndex < quizQuestions.length) {
+                    loadQuizQuestion();
+                } else {
+                    // Tamat Kuiz
+                    quizQuestionContainer.classList.add('hidden');
+                    quizFinishedContainer.classList.remove('hidden');
+                    document.getElementById('quiz-correct-count').textContent = quizScore;
+                }
+            }, 1200);
+        }
+
+        btnRestartQuiz.addEventListener('click', () => {
+            sfx.playTone(350, 'sine', 0.1);
+            currentQuizIndex = 0;
+            quizScore = 0;
+            quizQuestionContainer.classList.remove('hidden');
+            quizFinishedContainer.classList.add('hidden');
+            loadQuizQuestion();
+        });
+
+        // --- INISIALISASI PERMAINAN ---
+        window.onload = function() {
+            resizeCanvas();
+            updateChallengeUI();
+            loadQuizQuestion();
+            
+            // Sentuhan pertamanya untuk AudioContext kelulusan pelayar web
+            document.body.addEventListener('click', () => {
+                sfx.init();
+            }, { once: true });
+        };
+
+        // Window resize event
+        window.addEventListener('resize', () => {
+            // Elak guris dipadam terus ketika dilaraskan saiz skrin telefon pintar
+            // Hanya resize jika lebar berubah secara mendadak
+            const oldWidth = canvas.width;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (Math.abs(oldWidth - rect.width) > 50) {
+                resizeCanvas();
+            }
+        });
+    </script>
+</body>
+</html>
